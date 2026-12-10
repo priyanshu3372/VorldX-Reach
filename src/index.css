@@ -1,0 +1,496 @@
+@import "tailwindcss";
+
+/* The theme is attribute-driven (light / dark toggle), so every `dark:` utility
+   must key off [data-theme="dark"] rather than the OS media query. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ------------------------------------------------------------------ *
+ * VorldX Reach design system
+ * Light = white / black / gold   ·   Dark = VorldX black / blue / gold
+ * Semantic tokens are re-declared under [data-theme="dark"] so every
+ * utility (bg-paper, text-ink, border-line…) flips with one switch.
+ * ------------------------------------------------------------------ */
+@theme {
+  --font-display: "Space Grotesk", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-gold: #ffc42e;
+  --color-gold-soft: #ffdc7a;
+  --color-gold-deep: #a86f00;
+  --color-blue: #1685e8;
+  --color-violet: #1685e8;
+  --color-mint: #12a37a;
+  --color-rose: #e2504a;
+
+  --color-paper: #ffffff;
+  --color-surface: #f7f7f5;
+  --color-raise: #ffffff;
+  --color-ink: #0a0a0d;
+  --color-muted: #5d5d68;
+  --color-line: #e7e7e2;
+  --color-accent: #f2b01e;
+  --color-accent-ink: #15130a;
+  --color-glass: rgba(255, 255, 255, 0.72);
+  --color-glass-line: rgba(10, 10, 13, 0.08);
+  --color-grid: rgba(10, 10, 13, 0.055);
+
+  --shadow-lift: 0 1px 2px rgba(10, 10, 13, 0.05), 0 18px 40px -24px rgba(10, 10, 13, 0.28);
+  --shadow-glow: 0 0 0 1px color-mix(in oklab, var(--color-accent) 40%, transparent),
+    0 24px 70px -30px color-mix(in oklab, var(--color-accent) 55%, transparent);
+
+  --animate-float: float 9s ease-in-out infinite;
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-dash: dash 2.4s linear infinite;
+  --animate-breathe: breathe 7s ease-in-out infinite;
+}
+
+:root[data-theme="dark"] {
+  --color-paper: #000000;
+  --color-surface: #080a0d;
+  --color-raise: #101419;
+  --color-ink: #f4f4fb;
+  --color-muted: #b6bec8;
+  --color-line: #202832;
+  --color-gold: #ffc42e;
+  --color-accent: #1685e8;
+  --color-accent-ink: #ffffff;
+  --color-blue: #1685e8;
+  --color-violet: #1685e8;
+  --color-glass: rgba(8, 10, 13, 0.92);
+  --color-glass-line: rgba(22, 133, 232, 0.2);
+  --color-grid: rgba(22, 133, 232, 0.1);
+
+  --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.04), 0 24px 60px -28px rgba(0, 0, 0, 0.85);
+  --shadow-glow: 0 0 0 1px rgba(22, 133, 232, 0.24), 0 24px 70px -30px rgba(22, 133, 232, 0.22);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+    box-sizing: border-box;
+  }
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
+    width: 100%;
+  }
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01" 1;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+    width: 100%;
+    max-width: 100vw;
+    position: relative;
+    transition: background-color 0.4s ease, color 0.4s ease;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+  p {
+    text-wrap: pretty;
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+  img,
+  video,
+  canvas,
+  svg {
+    max-width: 100%;
+    height: auto;
+  }
+  ::selection {
+    background: var(--color-gold);
+    color: #14120a;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+    max-width: 100%;
+  }
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ---------- decorative primitives ---------- */
+.glass {
+  background: var(--color-glass);
+  border: 1px solid var(--color-glass-line);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+}
+.mask-fade-b {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+}
+.mask-fade-x {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.gold-rule {
+  background: linear-gradient(90deg, transparent, var(--color-gold), transparent);
+}
+.hero-brand-text {
+  position: relative;
+  display: inline;
+  color: #ffc42e;
+  text-shadow: 0 0 38px rgba(255, 196, 46, 0.12);
+}
+.hero-lighting {
+  isolation: isolate;
+}
+.hero-lighting::before,
+.hero-lighting::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+.hero-lighting::before {
+  background: radial-gradient(ellipse at 78% 46%, rgba(22, 133, 232, 0.12), transparent 45%);
+}
+.hero-lighting::after {
+  background: radial-gradient(ellipse at 14% 15%, rgba(255, 196, 46, 0.045), transparent 38%);
+}
+.hero-brand-text::before {
+  position: absolute;
+  z-index: -1;
+  inset: 8% -8% -12%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(22, 133, 232, 0.11), transparent 68%);
+  content: "";
+  filter: blur(26px);
+  pointer-events: none;
+}
+.hero-title-reveal {
+  animation: hero-title-rise 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.hero-support-reveal {
+  animation: hero-support-fade 900ms ease-out 250ms both;
+}
+.cta-gradient-button {
+  border: 1px solid rgba(255, 240, 190, 0.55);
+  background-image: linear-gradient(110deg, #ffc42e 0%, #ffdc78 38%, #ffc42e 68%, #f7ab13 100%);
+  background-size: 220% 100%;
+  background-position: 100% 50%;
+  box-shadow: 0 12px 32px -20px rgba(255, 196, 46, 0.9);
+  animation: cta-gradient-flow 6s ease-in-out infinite;
+}
+.hairline-top {
+  box-shadow: inset 0 1px 0 var(--color-glass-line);
+}
+
+@keyframes hero-title-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-support-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes hero-gold-sweep {
+  0%, 66% { background-position: 100% 50%; }
+  82%, 100% { background-position: 0% 50%; }
+}
+
+@keyframes cta-gradient-flow {
+  0%, 100% { background-position: 100% 50%; }
+  50% { background-position: 0% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-title-reveal,
+  .hero-support-reveal,
+  .hero-brand-text,
+  .cta-gradient-button {
+    animation: none;
+  }
+  .hero-brand-text {
+    color: #1685e8;
+    background: none;
+  }
+  .cta-gradient-button {
+    background-position: 50% 50%;
+  }
+}
+
+/* ---------- signature motion ---------- */
+@keyframes float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.06);
+  }
+}
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+@keyframes dash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+@keyframes flow {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+@keyframes sheen {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  60%,
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+@keyframes blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+.flow-dot {
+  offset-path: var(--path);
+  animation: flow 3.2s linear infinite;
+}
+.sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--color-gold) 45%, transparent), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.sheen:hover::after {
+  animation: sheen 0.9s ease-out;
+  opacity: 1;
+}
+.caret::after {
+  content: "";
+  display: inline-block;
+  width: 0.52em;
+  height: 1em;
+  margin-left: 0.08em;
+  background: var(--color-gold);
+  vertical-align: -0.12em;
+  animation: blink 1.05s steps(1) infinite;
+}
+
+/* hover lift + tilt affordance */
+.lift {
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.45s ease, border-color 0.45s ease;
+}
+.lift:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lift);
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Site-wide scrollbar: gold thumb on the fixed dark theme, with no OS arrows. */
+html {
+  scrollbar-color: #ffc42e #000000;
+  scrollbar-width: thin;
+}
+html::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+html::-webkit-scrollbar-track {
+  background: #000000;
+}
+html::-webkit-scrollbar-thumb {
+  border: 2px solid #000000;
+  border-radius: 999px;
+  background: #ffc42e;
+}
+html::-webkit-scrollbar-thumb:hover {
+  background: #ffdc7a;
+}
+
+/* thin scrollbars inside data panels */
+.scroll-slim {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+.scroll-slim::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+.scroll-slim::-webkit-scrollbar-thumb {
+  background: var(--color-line);
+  border-radius: 99px;
+}
+
+/* recharts polish */
+.recharts-surface {
+  overflow: visible;
+}
+.recharts-cartesian-axis-tick text {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--color-muted);
+}
+.recharts-default-legend {
+  font-family: var(--font-sans);
+  font-size: 12px;
+}
+
+/* Admin login: lightweight brand motion, scoped to the sign-in screen. */
+@keyframes admin-login-enter {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes admin-login-gradient {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.admin-login-content {
+  animation: admin-login-enter 520ms cubic-bezier(.2,.75,.25,1) both;
+}
+.admin-login-logo {
+  animation: admin-login-enter 650ms cubic-bezier(.2,.75,.25,1) both;
+}
+.admin-login-submit {
+  background: linear-gradient(105deg, #ffc42e 0%, #ffd76a 36%, #4da8f1 72%, #ffc42e 100%);
+  background-size: 220% 220%;
+  animation: admin-login-gradient 7s ease infinite;
+}
+.admin-login-submit:hover:not(:disabled) {
+  box-shadow: 0 10px 34px -15px rgba(255,196,46,.7), 0 8px 28px -18px rgba(22,133,232,.9);
+}
+.admin-login-error {
+  animation: admin-login-enter 180ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-login-content,
+  .admin-login-logo,
+  .admin-login-submit,
+  .admin-login-error { animation: none; }
+}
+/* ---------- accessibility ---------- */
+@keyframes admin-toast-life {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .caret::after {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* Admin workspace uses a quieter palette than the public marketing pages. */
+.admin-app {
+  --color-paper: #090b0e;
+  --color-surface: #0d1115;
+  --color-raise: #12171c;
+  --color-ink: #e6e8eb;
+  --color-muted: #9da6af;
+  --color-line: #242a30;
+  --color-gold: #edbd4a;
+  --color-gold-soft: #f5d779;
+  --color-gold-deep: #bd902c;
+  --color-blue: #459fd8;
+  --color-violet: #459fd8;
+  --color-accent: #459fd8;
+  --color-mint: #55b18c;
+  --color-rose: #cb7772;
+  --color-glass: rgba(12, 15, 19, 0.94);
+  --color-glass-line: rgba(148, 163, 184, 0.14);
+  --color-grid: rgba(148, 163, 184, 0.06);
+  --shadow-lift: 0 8px 24px -18px rgba(0, 0, 0, 0.68);
+  --shadow-glow: 0 0 0 1px rgba(107, 154, 184, 0.12), 0 16px 42px -30px rgba(107, 154, 184, 0.16);
+}
+
+.admin-app [aria-current="page"] {
+  border: 1px solid rgba(237, 189, 74, 0.52);
+  background: linear-gradient(105deg, #e9b941, #d4a331) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24) !important;
+  color: #101114 !important;
+}
+
+.admin-app .shadow-xl,
+.admin-app .shadow-2xl {
+  --tw-shadow: 0 12px 30px -22px rgba(0, 0, 0, 0.72);
+  box-shadow: var(--tw-shadow) !important;
+}

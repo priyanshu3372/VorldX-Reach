@@ -1,0 +1,61 @@
+# Apache / cPanel / shared hosting recipe for the VorldX Reach static build
+# --------------------------------------------------------------------------
+# Copy the contents of dist/ into your document root (public_html).
+# This file turns clean-URL refreshes into app-shell responses so React Router
+# can render /about, /features, /solutions, /dashboard, /contact, /book-demo,
+# /privacy-policy and /terms. Unknown URLs also reach the app, which shows the
+# site's own 404 page (noindex, follow).
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # 1. Force HTTPS.
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+  # 2. Choose ONE canonical host and uncomment that pair.
+  #    Non-www canonical:
+  # RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  # RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+  #
+  #    www canonical:
+  RewriteCond %{HTTP_HOST} !^www\. [NC]
+  RewriteRule ^(.*)$ https://www.%{HTTP_HOST}/$1 [R=301,L]
+
+  # 3. Redirect explicit /index.html requests to / (THE_REQUEST avoids SPA rewrite loops).
+  RewriteCond %{THE_REQUEST} \s/+index\.html(?:[\s?]|$) [NC]
+  RewriteRule ^index\.html$ / [R=301,L]
+
+  # 4. Permanent legacy route aliases (before trailing-slash strip to avoid 2-hop chains).
+  RewriteRule ^abcde-infrastructure/?$ /infrastructure [R=301,L,NC]
+  RewriteRule ^copy-of-our-mission-2/?$ /usp [R=301,L,NC]
+  RewriteRule ^copy-of-our-strategy-plan/?$ /strategy [R=301,L,NC]
+  RewriteRule ^copy-of-our-mission-1/?$ /how-we-work [R=301,L,NC]
+  RewriteRule ^copy-of-our-exeution-plan/?$ /monitoring [R=301,L,NC]
+  RewriteRule ^copy-of-our-monitoring-system/?$ /team-network [R=301,L,NC]
+  RewriteRule ^career/?$ /careers [R=301,L,NC]
+  RewriteRule ^terms/?$ /terms-and-conditions [R=301,L,NC]
+
+  # 5. Normalise duplicate URLs: strip a trailing slash on paths that are not
+  #    directories (so /features/ and /features are not two indexable URLs).
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_URI} (.+)/$
+  RewriteRule ^ %1 [R=301,L]
+
+  # 6. SPA fallback — never for real files, directories, or missing static assets.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_URI} !\.(?:js|mjs|css|map|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|eot|pdf|xml|txt|webmanifest|json)$ [NC]
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set X-Content-Type-Options "nosniff"
+  Header set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  # Immutable caching for hashed build assets (index.html stays revalidating).
+  <FilesMatch "\.(js|css|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>

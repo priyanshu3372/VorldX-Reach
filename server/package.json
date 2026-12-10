@@ -1,0 +1,26 @@
+{
+  "name": "vorldx-reach-admin-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --env-file=.env --watch index.js",
+    "db:generate": "prisma generate",
+    "db:validate": "prisma validate",
+    "test": "node --test tests/*.test.js",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:import-mongo": "node --env-file=.env scripts/migrate-mongodb-to-postgres.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.0",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "mongodb": "^6.20.0",
+    "prisma": "^6.19.0"
+  }
+}

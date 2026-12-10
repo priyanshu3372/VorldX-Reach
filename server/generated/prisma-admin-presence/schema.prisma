@@ -1,0 +1,355 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma-admin-presence"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id                        String                  @id
+  adminId                   String                  @unique
+  email                     String                  @unique
+  name                      String?
+  phone                     String                  @default("")
+  profileImageData          Bytes?
+  profileImageType          String?
+  roleTitle                 String                  @default("Administrator")
+  accountRole               String                  @default("INVITED_ADMIN")
+  accountStatus             String                  @default("ACTIVE")
+  salt                      String                  @default("")
+  hash                      String                  @default("")
+  mustChangePassword        Boolean                 @default(false)
+  invitationDate            DateTime?
+  lastLoginAt               DateTime?
+  lastActiveAt              DateTime?
+  createdAt                 DateTime                @default(now())
+  updatedAt                 DateTime                @updatedAt
+  sessions                  AdminSession[]
+  invitations               AdminInvitation[]
+  passwordResets            AdminPasswordReset[]
+  notifications             NotificationRecipient[]
+  demoOnboardingAssignments DemoOnboardingRequest[]
+}
+
+model AdminInvitation {
+  id         String    @id
+  adminId    String
+  tokenHash  String    @unique
+  status     String    @default("PENDING")
+  expiresAt  DateTime
+  acceptedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  admin      Admin     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId, status])
+  @@index([status, expiresAt])
+}
+
+model AdminSession {
+  id           String   @id
+  adminId      String?
+  adminEmail   String
+  adminName    String?
+  tokenHash    String   @unique
+  createdAt    DateTime @default(now())
+  lastActiveAt DateTime @default(now())
+  expiresAt    DateTime
+  admin        Admin?   @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([expiresAt])
+}
+
+model GoogleOAuthState {
+  stateHash    String   @id
+  nonce        String
+  codeVerifier String
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+
+  @@index([expiresAt])
+}
+
+model AdminPasswordReset {
+  id             String    @id
+  adminId        String
+  otpHash        String
+  resetTokenHash String?   @unique
+  expiresAt      DateTime
+  resendAt       DateTime
+  attempts       Int       @default(0)
+  resendCount    Int       @default(0)
+  verifiedAt     DateTime?
+  createdAt      DateTime  @default(now())
+  admin          Admin     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId, createdAt])
+  @@index([expiresAt])
+}
+
+model Notification {
+  id                String                  @id
+  eventKey          String                  @unique
+  type              String
+  title             String
+  message           String
+  relatedEntityType String?
+  relatedEntityId   String?
+  actorAdminId      String?
+  actorName         String?
+  actorRole         String?
+  createdAt         DateTime                @default(now())
+  recipients        NotificationRecipient[]
+
+  @@index([createdAt])
+  @@index([type, createdAt])
+  @@index([relatedEntityType, relatedEntityId])
+}
+
+model NotificationRecipient {
+  id             String       @id
+  notificationId String
+  adminId        String
+  isRead         Boolean      @default(false)
+  readAt         DateTime?
+  createdAt      DateTime     @default(now())
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  admin          Admin        @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@unique([notificationId, adminId])
+  @@index([adminId, isRead, createdAt])
+  @@index([adminId, createdAt])
+}
+
+model Lead {
+  id           String   @id
+  legacyCode   String?
+  legacyId     String?
+  migrationKey String?  @unique
+  name         String
+  company      String
+  source       String   @default("")
+  campaign     String   @default("")
+  value        Float    @default(0)
+  stage        String
+  owner        String   @default("Unassigned")
+  nextAction   String   @default("")
+  due          String   @default("None")
+  followUpAt   String?
+  score        Int      @default(0)
+  ageDays      Int      @default(0)
+  extra        Json?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([updatedAt])
+  @@index([stage, owner])
+  @@index([legacyId])
+}
+
+model Job {
+  id                  String           @id
+  title               String
+  department          String
+  location            String
+  employmentType      String
+  compensation        String           @default("")
+  description         String
+  requirements        Json
+  applicationUrl      String           @default("")
+  applicationMethod   String           @default("WEBSITE")
+  applicationDeadline DateTime?
+  status              String           @default("Draft")
+  publishedAt         DateTime?
+  deletedAt           DateTime?
+  deletedBy           String?
+  previousStatus      String?
+  closedAt            DateTime?
+  statusBeforeClose   String?
+  extra               Json?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+  applications        JobApplication[]
+
+  @@index([status, publishedAt])
+  @@index([createdAt])
+  @@index([employmentType])
+}
+
+model JobApplication {
+  id                   String                   @id
+  jobId                String?
+  legacyJobId          String?
+  applicationReference String?                  @unique
+  submissionKey        String?                  @unique
+  jobTitle             String                   @default("")
+  source               String                   @default("website")
+  sourceKey            String?                  @unique
+  name                 String                   @default("")
+  email                String                   @default("")
+  phone                String                   @default("")
+  coverLetter          String                   @default("")
+  consentAccepted      Boolean                  @default(false)
+  consentAt            DateTime?
+  personalInformation  Json?
+  educationDetails     Json?
+  experienceDetails    Json?
+  skillsDetails        Json?
+  formVersion          String?
+  status               String                   @default("New")
+  submittedAt          DateTime                 @default(now())
+  responseUrl          String?
+  resumeName           String?
+  resumeType           String?
+  resumeSize           Int?
+  resumeData           Bytes?
+  extra                Json?
+  createdAt            DateTime                 @default(now())
+  updatedAt            DateTime                 @updatedAt
+  job                  Job?                     @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  documents            JobApplicationDocument[]
+
+  @@index([submittedAt])
+  @@index([jobId, submittedAt])
+  @@index([status])
+  @@index([email])
+}
+
+model JobApplicationDocument {
+  id            String         @id
+  applicationId String
+  filename      String
+  contentType   String
+  size          Int
+  data          Bytes
+  createdAt     DateTime       @default(now())
+  application   JobApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, createdAt])
+}
+
+model SalesNetworkApplication {
+  id                    String                           @id
+  reference             String                           @unique
+  dedupeKey             String                           @unique
+  fullName              String
+  email                 String
+  phone                 String
+  city                  String
+  state                 String
+  currentOccupation     String
+  experienceType        String
+  totalSalesExperience  String
+  currentCompany        String?
+  highestEducation      String
+  previousExperience    String?
+  preferredWorkType     String
+  productCategories     Json
+  salesSkills           String
+  communicationSkills   String
+  linkedinUrl           String?
+  portfolioUrl          String?
+  additionalInformation String?
+  termsAccepted         Boolean                          @default(false)
+  privacyConsent        Boolean                          @default(false)
+  status                String                           @default("NEW")
+  internalNotes         String                           @default("")
+  submittedAt           DateTime                         @default(now())
+  updatedAt             DateTime                         @updatedAt
+  statusHistory         SalesNetworkApplicationHistory[]
+
+  @@index([status, submittedAt])
+  @@index([city, state])
+  @@index([experienceType, preferredWorkType])
+  @@index([email])
+  @@index([phone])
+}
+
+model SalesNetworkApplicationHistory {
+  id             String                  @id
+  applicationId  String
+  previousStatus String?
+  newStatus      String
+  changedBy      String
+  createdAt      DateTime                @default(now())
+  application    SalesNetworkApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, createdAt])
+}
+
+model WebsiteContent {
+  id        String   @id
+  section   String   @unique
+  value     Json
+  updatedBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SiteSettings {
+  id        String   @id
+  key       String   @unique
+  value     Json
+  updatedBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id
+  type      String
+  details   String
+  actor     String   @default("admin")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([type, createdAt])
+}
+
+model DemoOnboardingRequest {
+  id              String                        @id
+  referenceNumber String                        @unique
+  submissionKey   String                        @unique
+  requestType     String
+  name            String
+  email           String
+  phone           String                        @default("")
+  company         String                        @default("")
+  responses       Json
+  status          String                        @default("NEW")
+  internalNotes   String                        @default("")
+  assignedAdminId String?
+  submittedAt     DateTime                      @default(now())
+  createdAt       DateTime                      @default(now())
+  updatedAt       DateTime                      @updatedAt
+  assignedAdmin   Admin?                        @relation(fields: [assignedAdminId], references: [id], onDelete: SetNull)
+  statusHistory   DemoOnboardingStatusHistory[]
+
+  @@index([status, submittedAt])
+  @@index([requestType, submittedAt])
+  @@index([email])
+}
+
+model DemoOnboardingStatusHistory {
+  id        String                @id
+  requestId String
+  oldStatus String?
+  newStatus String
+  changedBy String
+  createdAt DateTime              @default(now())
+  request   DemoOnboardingRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId, createdAt])
+}
+
+model RateLimitBucket {
+  id              String   @id
+  count           Int      @default(0)
+  windowStartedAt DateTime
+  expiresAt       DateTime
+
+  @@index([expiresAt])
+}

@@ -1,0 +1,89 @@
+# Netlify recipe for the VorldX Reach static build.
+# Build settings can live here so the dashboard needs no manual entry.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Set the production origin here (Site configuration → Environment variables
+  # overrides take precedence) so canonical URLs, OG tags and the sitemap agree.
+  # VITE_SITE_URL = "https://www.your-domain.com"
+  NODE_VERSION = "20"
+
+# SPA fallback so direct visits and refreshes on /about, /features, /contact…
+# resolve to the app shell. public/_redirects carries the same rule; this is
+# the version that also documents intent in one place.
+[[redirects]]
+  from = "/abcde-infrastructure"
+  to = "/infrastructure"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/copy-of-our-mission-2"
+  to = "/usp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/copy-of-our-strategy-plan"
+  to = "/strategy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/copy-of-our-mission-1"
+  to = "/how-we-work"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/copy-of-our-exeution-plan"
+  to = "/monitoring"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/copy-of-our-monitoring-system"
+  to = "/team-network"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/career"
+  to = "/careers"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/terms"
+  to = "/terms-and-conditions"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Security + crawlability headers.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    X-Frame-Options = "DENY"
+    Content-Security-Policy = "frame-ancestors 'none'"
+    Strict-Transport-Security = "max-age=15552000"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

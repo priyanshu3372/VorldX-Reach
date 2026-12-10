@@ -1,0 +1,23 @@
+# Netlify / Cloudflare Pages SPA fallback for VorldX Reach
+# ------------------------------------------------------------
+# Without this rule, a direct visit or browser refresh on /about, /features,
+# /contact, etc. returns the host's own 404 because no file exists at that
+# path. This sends every request to the app shell so React Router can render
+# the matching page (or the site's own 404 page for unknown URLs).
+#
+# Status note: this rewrite makes client routing work; it does not fabricate a
+# 200 for pages that exist. On Netlify you can additionally return a genuine
+# 404 status for unknown paths by pointing them at a 404 page:
+#   /unknown*  /404.html  404
+# (Only do this if you also emit a static 404.html at build time.)
+
+/abcde-infrastructure        /infrastructure        301
+/copy-of-our-mission-2       /usp                   301
+/copy-of-our-strategy-plan   /strategy              301
+/copy-of-our-mission-1       /how-we-work           301
+/copy-of-our-exeution-plan   /monitoring            301
+/copy-of-our-monitoring-system /team-network        301
+/career                      /careers               301
+/terms                       /terms-and-conditions  301
+
+/*  /index.html  200

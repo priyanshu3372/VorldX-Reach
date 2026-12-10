@@ -1,0 +1,37 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/abcde-infrastructure", "destination": "/infrastructure", "statusCode": 301 },
+    { "source": "/copy-of-our-mission-2", "destination": "/usp", "statusCode": 301 },
+    { "source": "/copy-of-our-strategy-plan", "destination": "/strategy", "statusCode": 301 },
+    { "source": "/copy-of-our-mission-1", "destination": "/how-we-work", "statusCode": 301 },
+    { "source": "/copy-of-our-exeution-plan", "destination": "/monitoring", "statusCode": 301 },
+    { "source": "/copy-of-our-monitoring-system", "destination": "/team-network", "statusCode": 301 },
+    { "source": "/career", "destination": "/careers", "statusCode": 301 },
+    { "source": "/terms", "destination": "/terms-and-conditions", "statusCode": 301 }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" },
+        { "key": "Strict-Transport-Security", "value": "max-age=15552000" }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+    },
+    {
+      "source": "/(.*).(js|css|woff2|jpg|png|svg)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ],
+  "rewrites": [{ "source": "/((?!api/|.*\\..*).*)", "destination": "/index.html" }]
+}
